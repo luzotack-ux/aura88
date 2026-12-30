@@ -5,6 +5,8 @@
 #include <thread>
 #include <vector>
 #include <fstream>
+#include <string>
+#include <stdexcept>
 using namespace aura::release;
 int main(){ namespace fs=std::filesystem;auto root=fs::temp_directory_path()/("aura-release-test-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
  auto check=[](bool b){if(!b)throw std::runtime_error("release claim failed");};

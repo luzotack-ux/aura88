@@ -2,6 +2,7 @@
 #include <filesystem>
 #include <system_error>
 #include <string_view>
+#include <string>
 namespace aura::release {
 inline constexpr char version[] = "0.6.2";
 inline constexpr char edition[] = "Gold / Material Assistant";
