@@ -6,6 +6,16 @@ inline constexpr Language parse(std::string_view s) { return s == "ru" ? Languag
 inline constexpr std::string_view code(Language l) { return l == Language::ru ? "ru" : "en"; }
 struct Pair { std::string_view en, ru; };
 inline constexpr Pair dictionary[] = {
+    {"Retrained Material Assistant","Переобученный ассистент"},
+    {"Sample-based instrument training and broader resonance detection.","Обучение на инструментальных сэмплах и поиск широких резонансов."},
+    {"Safer automatic correction","Бережная автокоррекция"},
+    {"Longer listening when uncertain; protects musical harmonics.","Больше времени на анализ при сомнениях; защита гармоник."},
+    {"Larger studio interface","Увеличенный интерфейс"},
+    {"Default window is 1120 × 616; all controls scale together.","Окно 1120 × 616; все элементы масштабируются вместе."},
+    {"Flexible sizing","Гибкий размер"},
+    {"Drag the lower-right corner to resize the entire interface.","Потяните нижний правый угол, чтобы изменить размер."},
+    {"The v0.6.2 sound engine and automation are unchanged.","Аудиодвижок и автоматизация версии 0.6.2 сохранены."},
+
     {"PRE","ДО"},
     {"POST","ПОСЛЕ"},
     {"BYPASS","ОБХОД"},
@@ -68,6 +78,7 @@ inline constexpr Pair dictionary[] = {
     {"AURA EQ   /   RELEASE NOTES","AURA EQ   /   ОБНОВЛЕНИЕ"},
     {"AURA EQ / RELEASE NOTES","AURA EQ / ОБНОВЛЕНИЕ"},
     {"NEW","НОВОЕ"},
+    {"FIX","ПРАВКА"},
     {"KEEP","БЕЗ ИЗМ."},
     {"Bilingual interface","Два языка интерфейса"},
     {"Switch between Russian and English without changing your sound.","Переключайте русский и английский без изменения звука."},

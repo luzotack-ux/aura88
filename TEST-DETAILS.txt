@@ -1,0 +1,185 @@
+Start testing: Dec 30 20:46 UTC
+----------------------------------------------------------
+10/10 Testing: aura_broad_resonance_tests
+10/10 Test: aura_broad_resonance_tests
+Command: "/tmp/aura063build/aura_broad_resonance_tests"
+Directory: /tmp/aura063build
+"aura_broad_resonance_tests" start time: Dec 30 20:46 UTC
+Output:
+----------------------------------------------------------
+Clean noise: 0 bands
+Resonant noise: 1 bands
+1438.37 Hz, 9.31685 dB, broad=1
+Measured broad-band attenuation: -1.10479 dB; effective -1.30323
+<end of output>
+Test time =   3.20 sec
+----------------------------------------------------------
+Test Passed.
+"aura_broad_resonance_tests" end time: Dec 30 20:46 UTC
+"aura_broad_resonance_tests" time elapsed: 00:00:03
+----------------------------------------------------------
+
+4/10 Testing: aura_smart_pipeline_tests
+4/10 Test: aura_smart_pipeline_tests
+Command: "/tmp/aura063build/aura_smart_pipeline_tests"
+Directory: /tmp/aura063build
+"aura_smart_pipeline_tests" start time: Dec 30 20:46 UTC
+Output:
+----------------------------------------------------------
+Learned 3174.52 Hz, prominence 35.5451 dB, confidence 0.910479
+Learn -> plan -> engine, measured attenuation: -3.48764 dB, live -3.48814 dB
+PASS full smart pipeline
+<end of output>
+Test time =   1.16 sec
+----------------------------------------------------------
+Test Passed.
+"aura_smart_pipeline_tests" end time: Dec 30 20:46 UTC
+"aura_smart_pipeline_tests" time elapsed: 00:00:01
+----------------------------------------------------------
+
+2/10 Testing: aura_analyzer_tests
+2/10 Test: aura_analyzer_tests
+Command: "/tmp/aura063build/aura_analyzer_tests"
+Directory: /tmp/aura063build
+"aura_analyzer_tests" start time: Dec 30 20:46 UTC
+Output:
+----------------------------------------------------------
+PASS analyzer 44100 Hz FFT 4096
+PASS analyzer 48000 Hz FFT 4096
+PASS analyzer 96000 Hz FFT 8192
+PASS analyzer 192000 Hz FFT 16384
+PASS learn protection and cancel
+PASS persistent broadband resonance
+<end of output>
+Test time =   4.52 sec
+----------------------------------------------------------
+Test Passed.
+"aura_analyzer_tests" end time: Dec 30 20:46 UTC
+"aura_analyzer_tests" time elapsed: 00:00:04
+----------------------------------------------------------
+
+5/10 Testing: aura_material_tests
+5/10 Test: aura_material_tests
+Command: "/tmp/aura063build/aura_material_tests"
+Directory: /tmp/aura063build
+"aura_material_tests" start time: Dec 30 20:46 UTC
+Output:
+----------------------------------------------------------
+Held-out procedural features: 126 accepted, 123 correct
+Tone engine measured 0.28 dB, expected 0.28 dB
+PASS material and tone
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"aura_material_tests" end time: Dec 30 20:46 UTC
+"aura_material_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/10 Testing: aura_release_tests
+7/10 Test: aura_release_tests
+Command: "/tmp/aura063build/aura_release_tests"
+Directory: /tmp/aura063build
+"aura_release_tests" start time: Dec 30 20:46 UTC
+Output:
+----------------------------------------------------------
+PASS first open, repeat, new version, concurrent claims, invalid path, unavailable storage
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"aura_release_tests" end time: Dec 30 20:46 UTC
+"aura_release_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/10 Testing: aura_locale_tests
+8/10 Test: aura_locale_tests
+Command: "/tmp/aura063build/aura_locale_tests"
+Directory: /tmp/aura063build
+"aura_locale_tests" start time: Dec 30 20:46 UTC
+Output:
+----------------------------------------------------------
+PASS locale dictionary: 99 keys, UTF-8, language round trip, default and unknown keys
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"aura_locale_tests" end time: Dec 30 20:46 UTC
+"aura_locale_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+9/10 Testing: aura_ui_scale_tests
+9/10 Test: aura_ui_scale_tests
+Command: "/tmp/aura063build/aura_ui_scale_tests"
+Directory: /tmp/aura063build
+"aura_ui_scale_tests" start time: Dec 30 20:46 UTC
+Output:
+----------------------------------------------------------
+PASS logical editor scale and centering
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"aura_ui_scale_tests" end time: Dec 30 20:46 UTC
+"aura_ui_scale_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+1/10 Testing: aura_dsp_tests
+1/10 Test: aura_dsp_tests
+Command: "/tmp/aura063build/aura_dsp_tests"
+Directory: /tmp/aura063build
+"aura_dsp_tests" start time: Dec 30 20:46 UTC
+Output:
+----------------------------------------------------------
+PASS: filter response, pole stability, stereo isolation, flat identity, bypass, delta, rapid automation, peak detection and protection; dynamic threshold, attack/release, amount, clean, solo and delta at four sample rates
+<end of output>
+Test time =   0.98 sec
+----------------------------------------------------------
+Test Passed.
+"aura_dsp_tests" end time: Dec 30 20:46 UTC
+"aura_dsp_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/10 Testing: aura_regression_tests
+3/10 Test: aura_regression_tests
+Command: "/tmp/aura063build/aura_regression_tests"
+Directory: /tmp/aura063build
+"aura_regression_tests" start time: Dec 30 20:46 UTC
+Output:
+----------------------------------------------------------
+PASS 7 rates: neutral, active/disabled lifecycle, all 6 filter types, 8-band cascade, exact bypass, NaN and block invariance
+PASS automatic contrast: broadband mean cut 0 dB; narrow tone -4 dB
+PASS analyzer idle, wake, single-view FFT
+PASS batched host queue, irregular block size
+PASS packed stereo frequency and calibration
+PASS Smart negative controls: broadband noise, harmonic complex, vibrato
+PASS overload recovery, epoch isolation and restart
+<end of output>
+Test time =   7.75 sec
+----------------------------------------------------------
+Test Passed.
+"aura_regression_tests" end time: Dec 30 20:46 UTC
+"aura_regression_tests" time elapsed: 00:00:07
+----------------------------------------------------------
+
+6/10 Testing: aura_material_stream_tests
+6/10 Test: aura_material_stream_tests
+Command: "/tmp/aura063build/aura_material_stream_tests"
+Directory: /tmp/aura063build
+"aura_material_stream_tests" start time: Dec 30 20:46 UTC
+Output:
+----------------------------------------------------------
+Bass -> Bass score 0.987066; 0 cuts; tone 0
+Voice-like -> Voice-like score 0.874835; 0 cuts; tone 0
+Melodic -> Melodic score 0.98426; 0 cuts; tone 0
+Percussive -> Percussive score 0.997722; 0 cuts; tone 0
+Uncertain / mixed -> Uncertain / mixed score 0.979353; 0 cuts; tone 0
+<end of output>
+Test time =  12.13 sec
+----------------------------------------------------------
+Test Passed.
+"aura_material_stream_tests" end time: Dec 30 20:46 UTC
+"aura_material_stream_tests" time elapsed: 00:00:12
+----------------------------------------------------------
+
+End testing: Dec 30 20:46 UTC

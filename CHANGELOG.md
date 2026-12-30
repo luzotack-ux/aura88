@@ -1,3 +1,12 @@
+# 0.6.3
+- Larger initial editor (140%).
+- Proportional resizing of complete UI.
+- Refresh translated filter selection.
+- Retrained source classifier: procedural and sample-based GM instruments, separate holdout.
+- Added repeated broad-resonance detection; delayed empty-result completion.
+- Preserved parameter IDs and existing EQ filter architecture.
+- RU: увеличенный масштаб, переобучение ассистента, поиск широких резонансов, более долгий анализ при сомнениях.
+
 # Changelog
 
 ## 0.6.2 — RU / EN

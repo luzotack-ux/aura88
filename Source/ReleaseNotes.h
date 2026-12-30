@@ -4,7 +4,7 @@
 #include <string_view>
 #include <string>
 namespace aura::release {
-inline constexpr char version[] = "0.6.2";
+inline constexpr char version[] = "0.6.3";
 inline constexpr char edition[] = "Gold / Material Assistant";
 // One atomic directory claim per version. No DAW state or DSP is involved.
 // A read-only profile is reported separately so the editor can fall back to once per process.

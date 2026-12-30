@@ -64,7 +64,7 @@ struct Engine {
   for(int ch=0;ch<n;ch++){double dry=v[ch], y=dry;for(int j=0;j<nActive;j++){int k=active[j];if(live[k])y=filters[ch][k].tick(y,current[k]);}double normal=y*l;double processed=normal+(dry-y-normal)*d;if(sm>0){float audition=soloFilters[ch].tick(dry,soloCoeff);processed+=(audition-processed)*sm;}double result=w==0?dry:(w==1?processed:dry+(processed-dry)*w);v[ch]=std::isfinite(result)&&std::abs(result)<=double(std::numeric_limits<float>::max())?float(result):0.f;}
  }
 };
-struct Peak {float hz=0, level=-160, prominence=0;int index=0;float widthQ=6,confidence=0;};
+struct Peak {float hz=0, level=-160, prominence=0;int index=0;float widthQ=6,confidence=0;bool broad=false;};
 using Spectrum=std::array<float,bins>;
 inline Peak peakAt(const Spectrum& s,int i,double sr){float l=s[i-1],m=s[i],r=s[i+1],den=l-2*m+r;float off=std::abs(den)>1e-6f?std::clamp(.5f*(l-r)/den,-.5f,.5f):0;return {float((i+off)*sr/fftSizeForRate(sr)),m-.25f*(l-r)*off,0,i};}
 // Compare a local peak against robust adjacent spectral shoulders, not distant troughs.
@@ -75,7 +75,20 @@ inline bool harmonic(const Peak& p,const std::vector<Peak>& all){for(const auto&
 inline std::vector<Peak> eligible(const Spectrum& s,double sr){auto p=candidates(s,sr);std::vector<Peak> harmonics;int n=binsForRate(sr);float top=*std::max_element(s.begin(),s.begin()+n);for(int i=2;i<n-2;i++)if(s[i]>std::max(-80.f,top-30.f)&&s[i]>s[i-1]&&s[i]>=s[i+1]&&s[i]>s[i-2]+5&&s[i]>s[i+2]+5){auto a=peakAt(s,i,sr);int d=std::max(4,int(i*.035));if(i-d<1||i+d>=n)continue;float shoulder=0;for(int j=3;j<=d;j++)shoulder+=s[i-j]+s[i+j];if(s[i]-shoulder/(2*(d-2))>=12)harmonics.push_back(a);}
  std::vector<Peak> result;for(auto a:p){if(harmonic(a,harmonics))continue;int i=a.index,d=std::max(5,int(i*.20));if(i-d<1||i+d>=n)continue;int count=0;for(int j=i-d;j<=i+d;j++)if(std::abs(j-i)>3&&s[j]>a.level-42)count++;if(count<d/2)continue;result.push_back(a);}std::sort(result.begin(),result.end(),[](auto a,auto b){return a.prominence>b.prominence;});return result;}
 // Shared prescription used by the plugin and the end-to-end tests. Manual bands are never overwritten.
-inline Band smartBand(Peak p){return {p.hz,-std::clamp((p.prominence-7.f)*.38f*p.confidence,1.5f,5.f),p.widthQ,0,true,true,true,std::clamp(p.level-20.f,-90.f,-8.f)};}
+inline Band smartBand(Peak p){const float depth=p.broad?std::clamp((p.prominence-4.f)*.45f*p.confidence,.8f,3.f):std::clamp((p.prominence-7.f)*.38f*p.confidence,1.5f,5.f);return {p.hz,-depth,p.widthQ,0,true,true,true,std::clamp(p.level-20.f,-90.f,-8.f)};}
+// Wide resonances require energy across several bins, not just one loud partial.
+// A local two-sided shoulder rejects spectral tilt. Only use on long-term, non-tonal spectra.
+inline std::vector<Peak> broadCandidates(const Spectrum& s,double sr){
+ std::vector<Peak> out;const double step=sr/fftSizeForRate(sr);const int n=binsForRate(sr);const float top=*std::max_element(s.begin(),s.begin()+n);
+ auto mean=[&](double lo,double hi){int a=std::max(1,int(std::ceil(lo/step))),b=std::min(n-1,int(std::floor(hi/step)));if(b<a)return -160.f;double sum=0;for(int i=a;i<=b;i++)sum+=s[i];return float(sum/(b-a+1));};
+ for(double f=240;f<8500&&f*1.6<sr*.475;f*=std::pow(2.,1./24)){
+  const float center=mean(f*.92,f*1.08),left=mean(f*.63,f*.76),right=mean(f*1.32,f*1.58);float prom=center-std::max(left,right);if(prom<5.5f||center< std::max(-85.f,top-35.f))continue;
+  if(center<mean(f*.86,f*1.00)||center<mean(f*1.00,f*1.15))continue;
+  int a=int(std::ceil(f*.91/step)),b=int(std::floor(f*1.09/step)),good=0;for(int i=a;i<=b;i++)if(s[i]>=center-6.f)good++;if(b-a<3||good<.75f*(b-a+1))continue;
+  out.push_back({float(f),center,prom,int(f/step),3.2f,.8f,true});
+ }
+ std::sort(out.begin(),out.end(),[](auto a,auto b){return a.prominence>b.prominence;});std::vector<Peak> result;for(auto p:out){bool close=false;for(auto q:result)if(std::abs(std::log(p.hz/q.hz))<.32)close=true;if(!close)result.push_back(p);if(result.size()==2)break;}return result;
+}
 struct SmartPlan {std::array<Band,bands> values{};std::array<bool,bands> used{};int applied=0,blocked=0;};
 inline SmartPlan planSmart(std::array<Band,bands> existing,std::array<bool,bands> used,const std::vector<Peak>& peaks){SmartPlan plan{existing,used};for(int k=0;k<bands;k++)if(existing[k].automatic){plan.values[k]={};plan.used[k]=false;}for(auto p:peaks){bool overlap=false;int free=-1;for(int j=0;j<bands;j++){auto b=plan.values[j];if(b.on&&std::abs(std::log(b.hz/p.hz))<.10)overlap=true;if(free<0&&!plan.used[j]&&!b.on)free=j;}if(overlap||free<0){plan.blocked++;continue;}plan.values[free]=smartBand(p);plan.used[free]=true;plan.applied++;}return plan;}
 }

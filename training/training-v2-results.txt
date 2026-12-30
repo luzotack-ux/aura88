@@ -1,0 +1,7 @@
+Train 600 held-out 200 accuracy 0.885
+[[40  0  0  0  0]
+ [ 0 40  0  0  0]
+ [ 0  0 38  0  2]
+ [ 0  0  0 27 13]
+ [ 5  1  2  0 32]]
+Accepted 126 correct 123

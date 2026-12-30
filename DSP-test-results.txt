@@ -1,22 +1,26 @@
-Internal ctest changing into directory: /tmp/aura062-build
-Test project /tmp/aura062-build
-    Start 1: aura_dsp_tests
-    Start 2: aura_analyzer_tests
-    Start 3: aura_regression_tests
-    Start 4: aura_smart_pipeline_tests
-    Start 5: aura_material_tests
-    Start 6: aura_material_stream_tests
-    Start 7: aura_release_tests
-    Start 8: aura_locale_tests
-1/8 Test #5: aura_material_tests ..............   Passed    0.02 sec
-2/8 Test #7: aura_release_tests ...............   Passed    0.01 sec
-3/8 Test #8: aura_locale_tests ................   Passed    0.01 sec
-4/8 Test #1: aura_dsp_tests ...................   Passed    0.93 sec
-5/8 Test #4: aura_smart_pipeline_tests ........   Passed    1.13 sec
-6/8 Test #2: aura_analyzer_tests ..............   Passed    2.63 sec
-7/8 Test #3: aura_regression_tests ............   Passed    5.43 sec
-8/8 Test #6: aura_material_stream_tests .......   Passed    6.60 sec
+Internal ctest changing into directory: /tmp/aura063build
+Test project /tmp/aura063build
+      Start  6: aura_material_stream_tests
+      Start  3: aura_regression_tests
+      Start  2: aura_analyzer_tests
+      Start 10: aura_broad_resonance_tests
+ 1/10 Test #10: aura_broad_resonance_tests .......   Passed    3.20 sec
+      Start  4: aura_smart_pipeline_tests
+ 2/10 Test  #4: aura_smart_pipeline_tests ........   Passed    1.16 sec
+      Start  1: aura_dsp_tests
+ 3/10 Test  #2: aura_analyzer_tests ..............   Passed    4.52 sec
+      Start  5: aura_material_tests
+ 4/10 Test  #5: aura_material_tests ..............   Passed    0.02 sec
+      Start  7: aura_release_tests
+ 5/10 Test  #7: aura_release_tests ...............   Passed    0.02 sec
+      Start  8: aura_locale_tests
+ 6/10 Test  #8: aura_locale_tests ................   Passed    0.02 sec
+      Start  9: aura_ui_scale_tests
+ 7/10 Test  #9: aura_ui_scale_tests ..............   Passed    0.02 sec
+ 8/10 Test  #1: aura_dsp_tests ...................   Passed    0.98 sec
+ 9/10 Test  #3: aura_regression_tests ............   Passed    7.75 sec
+10/10 Test  #6: aura_material_stream_tests .......   Passed   12.13 sec
 
-100% tests passed, 0 tests failed out of 8
+100% tests passed, 0 tests failed out of 10
 
-Total Test time (real) =   6.62 sec
+Total Test time (real) =  12.15 sec
