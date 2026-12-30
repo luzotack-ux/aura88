@@ -1,0 +1,35 @@
+#include "../Source/Analyzer.h"
+#include <iostream>
+#include <random>
+#include <functional>
+#include <cstdlib>
+#include <memory>
+using namespace aura;
+static void check(bool ok,const char* msg){if(!ok){std::cerr<<"FAIL: "<<msg<<'\n';std::exit(1);}}
+static void waitUntil(const std::function<bool()>& f){for(int k=0;k<200&&!f();k++)std::this_thread::sleep_for(std::chrono::milliseconds(5));}
+static void render(Analyzer& a,int samples,const std::function<float(int)>& gen){for(int i=0;i<samples;i++){float x=gen(i);a.push({x,x,x,x});if(i%1024==1023)std::this_thread::sleep_for(std::chrono::milliseconds(5));}}
+int main(){
+ for(double sr:{32000.,44100.,48000.,88200.,96000.,176400.,192000.}){
+  Engine e;e.prepare(sr);std::array<Band,bands> b{};e.set(b);float v[2]={.1234567f,-.9876543f};e.tick(v,2,false,false);check(v[0]==.1234567f&&v[1]==-.9876543f,"exact neutral");check(e.nActive==0,"idle bands skipped");
+  b[0]={1000,-6,3,0,true};e.set(b);for(int i=0;i<int(sr*.1);i++){float a[2]={.2f,0};e.tick(a,2,false,false);}check(e.nActive==1,"one live band");b[0].on=false;e.set(b);for(int i=0;i<int(sr*.1);i++){float a[2]={.2f,0};e.tick(a,2,false,false);}check(e.nActive==0,"disabled band retired after fade");
+  float x[2]={std::numeric_limits<float>::quiet_NaN(),std::numeric_limits<float>::infinity()};e.tick(x,2,false,false);check(x[0]==0&&x[1]==0,"nonfinite guard");
+  for(int type=0;type<6;type++){Band k{1000,-6,.7071068f,type,true};auto c=coeff(k,sr);double center=db(float(response(c,1000,sr)));if(type==0)check(std::abs(center+6)<.001,"bell gain");if(type==1||type==2)check(std::abs(center+3.0103)<.001,"pass filter cutoff");if(type==3||type==4)check(std::abs(center+3)<.001,"shelf midpoint");if(type==5)check(center<-100,"notch center");}
+  // 8 identical bell bands: exact expected sum in dB, full double cascade.
+  e.prepare(sr);for(auto& a:b)a={1000,-1.5f,1,0,true};e.set(b);double in=0,out=0;for(int i=0;i<int(sr*.5);i++){float s=.2f*std::sin(2*pi*1000*i/sr),a[2]={s,-s};e.tick(a,2,false,false);if(i>sr*.25){in+=s*s;out+=a[0]*a[0];}}check(std::abs(10*std::log10(out/in)+12)<.02,"cascade gain accuracy");
+  // bypass settles exactly after the finite ramp; delta has correct subtraction sign
+  for(int i=0;i<int(sr*.03);i++){float a[2]={.1234f,-.4321f};e.tick(a,2,true,false);if(i>sr*.015)check(a[0]==.1234f&&a[1]==-.4321f,"exact settled bypass");}
+  // Variable host block sizes must not restart smoothing or alter the output.
+  Engine a,c;a.prepare(sr);c.prepare(sr);b={};b[0]={1000,-3,2,0,true};a.set(b);c.set(b);for(int i=0;i<10000;i++){if(i%13==0)c.set(b);float z=.1f*std::sin(2*pi*1320*i/sr),x1[2]={z,0},x2[2]={z,0};a.tick(x1,2,false,false);c.tick(x2,2,false,false);check(x1[0]==x2[0],"block invariance");}
+ }
+ std::cout<<"PASS 7 rates: neutral, active/disabled lifecycle, all 6 filter types, 8-band cascade, exact bypass, NaN and block invariance\n";
+ // A learned narrow resonance must engage on a tone but avoid equally loud broadband material.
+ Engine e;e.prepare(48000);std::array<Band,bands> b{};b[0]={3173,-4,9,0,true,true,true,-45};e.set(b);std::mt19937 rng(124);std::uniform_real_distribution<float> noise(-.5f,.5f);double sum=0;int n=0;for(int i=0;i<48000*3;i++){float a[2]={noise(rng),0};e.tick(a,2,false,false);if(i>96000){sum+=std::abs(e.effective[0]);n++;}}double noiseCut=sum/n;for(int i=0;i<48000;i++){float a[2]={float(.4*std::sin(2*pi*3173*i/48000)),0};e.tick(a,2,false,false);}check(noiseCut<1.0,"broadband protection");check(e.effective[0]<-3.8,"narrow resonance engaged");std::cout<<"PASS automatic contrast: broadband mean cut "<<noiseCut<<" dB; narrow tone "<<e.effective[0]<<" dB\n";
+ auto a=std::make_unique<Analyzer>();a->setDisplay(0);a->start(48000);render(*a,8192,[](int i){return .2f*std::sin(i*.1f);});check(a->fftCount()==0,"idle analyzer makes zero FFTs");check(a->dropped()==0,"idle no queue");a->setDisplay(1);render(*a,16384,[](int i){return .2f*std::sin(2*pi*1250*i/48000);});waitUntil([&]{return a->fftCount()>0;});check(a->fftCount()>0,"wake and pre FFT");a->stop();std::cout<<"PASS analyzer idle, wake, single-view FFT\n";
+ a->start(48000);for(int base=0;base<16384;){int block=std::min(137,16384-base);if(a->beginBlock(unsigned(block))){for(int j=0;j<block;j++){float x=.4f*std::sin(2*pi*1250*(base+j)/48000);a->pushBlockSample({x,-x,x,-x});}a->endBlock();}base+=block;if(base%2192==0)std::this_thread::sleep_for(std::chrono::milliseconds(8));}Spectrum batchPre{},batchPost{},batchRaw{};int ix=int(std::round(1250*4096./48000));waitUntil([&]{return a->get(batchPre,batchPost,batchRaw)&&batchPre[ix]>-12;});check(std::abs(peakAt(batchPre,ix,48000).hz-1250)<3&&a->dropped()==0,"host-block queue publishes complete frames");a->stop();std::cout<<"PASS batched host queue, irregular block size\n";
+ // independent real channels in one FFT (different frequencies, not just phase inversion)
+ a->setDisplay(3);a->start(48000);for(int i=0;i<16384;i++){float l=.35f*std::sin(2*pi*830*i/48000),r=.6f*std::sin(2*pi*2410*i/48000);a->push({l,r,.5f*l,.5f*r});if(i%1024==1023)std::this_thread::sleep_for(std::chrono::milliseconds(5));}Spectrum pre{},post{},raw{};int p1=int(std::round(830*4096./48000)),p2=int(std::round(2410*4096./48000));waitUntil([&]{return a->get(pre,post,raw)&&pre[p1]>-13&&pre[p2]>-8;});check(std::abs(peakAt(pre,p1,48000).hz-830)<3&&std::abs(peakAt(pre,p2,48000).hz-2410)<3,"packed stereo independence");check(std::abs(pre[p1]-post[p1]-6.0206)<.03,"packed calibration");a->stop();std::cout<<"PASS packed stereo frequency and calibration\n";
+ // Representative negative controls: stationary white noise, harmonic chord/complex, and vibrato.
+ for(int caseId=0;caseId<3;caseId++){a->setDisplay(0);a->start(48000);a->begin();std::mt19937 r(81);std::uniform_real_distribution<float> u(-.12f,.12f);render(*a,48000*5,[&](int i){double t=i/48000.;if(caseId==0)return u(r);if(caseId==1)return float(.25*std::sin(2*pi*220*t)+.12*std::sin(2*pi*440*t)+.09*std::sin(2*pi*660*t)+.05*std::sin(2*pi*880*t)+.03*std::sin(2*pi*1100*t))+.15f*u(r);return float(.25*std::sin(2*pi*500*t+3*std::sin(2*pi*5*t)))+.3f*u(r);});std::vector<Peak> result;bool finished=false,reliable=false;waitUntil([&]{if(!finished)finished=a->take(result,&reliable);return finished;});check(finished&&reliable&&result.empty(),"negative control no cut");a->stop();}std::cout<<"PASS Smart negative controls: broadband noise, harmonic complex, vibrato\n";
+ // Cancellation and restart while queued audio is pending; old frame epoch must never become a new learn.
+ a->setDisplay(0);a->start(48000);a->begin();for(int i=0;i<400000;i++)a->push({.2f,.2f,.2f,.2f});check(a->dropped()>0,"forced queue overflow");a->cancel();a->begin();std::this_thread::sleep_for(std::chrono::milliseconds(100));check(a->state()==1&&a->fraction()<.01f,"stale queued audio not reused");render(*a,48000*5,[](int i){return .3f*std::sin(2*pi*440*i/48000);});std::vector<Peak> result;bool finished=false;waitUntil([&]{if(!finished)finished=a->take(result);return finished;});check(finished&&result.empty(),"recovery after gap");a->stop();std::cout<<"PASS overload recovery, epoch isolation and restart\n";
+}

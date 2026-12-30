@@ -1,0 +1,126 @@
+=== Release tests: final source ===
+Start testing: Dec 30 14:46 UTC
+----------------------------------------------------------
+1/3 Testing: aura_dsp_tests
+1/3 Test: aura_dsp_tests
+Command: "/tmp/aura04build/aura_dsp_tests"
+Directory: /tmp/aura04build
+"aura_dsp_tests" start time: Dec 30 14:46 UTC
+Output:
+----------------------------------------------------------
+PASS: filter response, pole stability, stereo isolation, flat identity, bypass, delta, rapid automation, peak detection and protection; dynamic threshold, attack/release, amount, clean, solo and delta at four sample rates
+<end of output>
+Test time =   0.30 sec
+----------------------------------------------------------
+Test Passed.
+"aura_dsp_tests" end time: Dec 30 14:46 UTC
+"aura_dsp_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/3 Testing: aura_analyzer_tests
+2/3 Test: aura_analyzer_tests
+Command: "/tmp/aura04build/aura_analyzer_tests"
+Directory: /tmp/aura04build
+"aura_analyzer_tests" start time: Dec 30 14:46 UTC
+Output:
+----------------------------------------------------------
+PASS analyzer 44100 Hz FFT 4096
+PASS analyzer 48000 Hz FFT 4096
+PASS analyzer 96000 Hz FFT 8192
+PASS analyzer 192000 Hz FFT 16384
+PASS learn protection and cancel
+PASS persistent broadband resonance
+<end of output>
+Test time =   2.56 sec
+----------------------------------------------------------
+Test Passed.
+"aura_analyzer_tests" end time: Dec 30 14:46 UTC
+"aura_analyzer_tests" time elapsed: 00:00:02
+----------------------------------------------------------
+
+3/3 Testing: aura_regression_tests
+3/3 Test: aura_regression_tests
+Command: "/tmp/aura04build/aura_regression_tests"
+Directory: /tmp/aura04build
+"aura_regression_tests" start time: Dec 30 14:46 UTC
+Output:
+----------------------------------------------------------
+PASS 7 rates: neutral, active/disabled lifecycle, all 6 filter types, 8-band cascade, exact bypass, NaN and block invariance
+PASS automatic contrast: broadband mean cut 0 dB; narrow tone -4 dB
+PASS analyzer idle, wake, single-view FFT
+PASS batched host queue, irregular block size
+PASS packed stereo frequency and calibration
+PASS Smart negative controls: broadband noise, harmonic complex, vibrato
+PASS overload recovery, epoch isolation and restart
+<end of output>
+Test time =   5.22 sec
+----------------------------------------------------------
+Test Passed.
+"aura_regression_tests" end time: Dec 30 14:46 UTC
+"aura_regression_tests" time elapsed: 00:00:05
+----------------------------------------------------------
+
+End testing: Dec 30 14:46 UTC
+
+=== Sanitizer tests ===
+ASan/UBSan: DSP and analyzer passed in final full run; regression passed in separate rerun after tool timeout.
+Start testing: Dec 30 14:46 UTC
+----------------------------------------------------------
+3/3 Testing: aura_regression_tests
+3/3 Test: aura_regression_tests
+Command: "/tmp/aura04san/aura_regression_tests"
+Directory: /tmp/aura04san
+"aura_regression_tests" start time: Dec 30 14:46 UTC
+Output:
+----------------------------------------------------------
+PASS 7 rates: neutral, active/disabled lifecycle, all 6 filter types, 8-band cascade, exact bypass, NaN and block invariance
+PASS automatic contrast: broadband mean cut 0 dB; narrow tone -4 dB
+PASS analyzer idle, wake, single-view FFT
+PASS batched host queue, irregular block size
+PASS packed stereo frequency and calibration
+PASS Smart negative controls: broadband noise, harmonic complex, vibrato
+PASS overload recovery, epoch isolation and restart
+<end of output>
+Test time =   5.76 sec
+----------------------------------------------------------
+Test Passed.
+"aura_regression_tests" end time: Dec 30 14:46 UTC
+"aura_regression_tests" time elapsed: 00:00:05
+----------------------------------------------------------
+
+End testing: Dec 30 14:46 UTC
+
+=== Browser mock smoke test ===
+PASS Chromium: 800x440 layout, default POST, Clean, Undo, Redo, disable vs delete, free slot, Delta/A-B isolation, no JS page errors.
+
+=== Full JUCE configure ===
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+[ 11%] Creating directories for 'juce-populate'
+[ 22%] Performing download step (git clone) for 'juce-populate'
+Cloning into 'juce-src'...
+fatal: unable to access 'https://github.com/juce-framework/JUCE.git/': Could not resolve host: github.com
+Cloning into 'juce-src'...
+fatal: unable to access 'https://github.com/juce-framework/JUCE.git/': Could not resolve host: github.com
+Cloning into 'juce-src'...
+fatal: unable to access 'https://github.com/juce-framework/JUCE.git/': Could not resolve host: github.com
+Had to git clone more than once: 3 times.
+CMake Error at juce-subbuild/juce-populate-prefix/tmp/juce-populate-gitclone.cmake:50 (message):
+  Failed to clone repository: 'https://github.com/juce-framework/JUCE.git'
+
+
+gmake[2]: *** [CMakeFiles/juce-populate.dir/build.make:102: juce-populate-prefix/src/juce-populate-stamp/juce-populate-download] Error 1
+gmake[1]: *** [CMakeFiles/Makefile2:87: CMakeFiles/juce-populate.dir/all] Error 2
+gmake: *** [Makefile:91: all] Error 2
+
+CMake Error at /usr/share/cmake-3.31/Modules/FetchContent.cmake:1918 (message):
+  Build step for juce failed: 2
+Call Stack (most recent call first):
+  /usr/share/cmake-3.31/Modules/FetchContent.cmake:1609 (__FetchContent_populateSubbuild)
+  /usr/share/cmake-3.31/Modules/FetchContent.cmake:2145:EVAL:2 (__FetchContent_doPopulation)
+  /usr/share/cmake-3.31/Modules/FetchContent.cmake:2145 (cmake_language)
+  /usr/share/cmake-3.31/Modules/FetchContent.cmake:2384 (__FetchContent_Populate)
+  CMakeLists.txt:24 (FetchContent_MakeAvailable)
+
+
+-- Configuring incomplete, errors occurred!
