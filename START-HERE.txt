@@ -1,9 +1,0 @@
-AURA EQ 0.4.0 — GitHub upload
-
-GitHub does not unpack an uploaded ZIP automatically.
-Extract this archive and upload its contents to the repository root.
-The .github/workflows/windows.yml file must be present in the repository.
-If the hidden .github directory was skipped, create .github/workflows/windows.yml
-via Add file > Create new file and paste the contents of GITHUB-WORKFLOW.txt.
-Then use Actions > Windows VST3 > Run workflow.
-No local compiler is needed. Windows compilation has not yet been verified.

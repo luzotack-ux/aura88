@@ -1,22 +1,16 @@
-# Аудит 0.4.0
+# 0.6.0 audit
+- Actual source audited: 0.5.0 GitHub-ready ZIP. No native Windows binaries modified.
+- Added trained procedural material classifier and shared MaterialStats; profile-specific protection, optional one-band tone proposal. All feature extraction/inference runs on analyzer worker, not sample processing callback. No measured native CPU overhead claim.
+- Fixed high harmonic-family false positives observed in streaming tests; extended harmonic evidence, low-frequency abstention on unknown sources.
+- Fixed learning deadline with intermittent silence (20 seconds received audio, preserve old result on insufficient active input).
+- Tone inserted as a static automatic Bell and controlled by Clean/Amount. Tone is permission for the next analysis, not a bypass for already learned boosts. Old A/B snapshots with different parameter count are invalidated.
+- Six portable CTest targets pass; separate Chromium smoke pass. The model's held-out score is on procedural examples only. No human listening or real corpus training performed. A real music validation corpus, expert labels, calibrated out-of-distribution testing, Windows build, pluginval and DAW test remain required.
 
-| Область | Найдено в 0.3.0 | Изменение | Проверка |
-|---|---|---|---|
-| DSP | Все 8 полос работали всегда | Список активных фильтров, выключение по окончании ramp, double cascade | DSP + regression |
-| Коэффициенты | Пересчёт статических целей на каждом блоке и сглаживание каждой полосы на каждом сэмпле | Сравнение параметров, конечный 12 ms ramp, обновление динамики ~1 ms | DSP + benchmark |
-| Dynamic | Учитывался только абсолютный уровень | Мягкое колено и отношение narrow/wide энергии для автополос | Синтетические проверки шума и резонанса |
-| Learn | Только частота/повторяемость | Частотный дрейф, уверенность, оценка Q, разнесение полос | Синтетические положительные и отрицательные контроли |
-| FFT | Четыре независимых преобразования | Packed stereo, расчёт только нужных представлений | Стерео с разными частотами, противоположная фаза, калибровка |
-| Очередь | Нет обработки разрывов | Блочная публикация, счётчик потерь и epoch | Переполнение, отмена, перезапуск, нерегулярные блоки |
-| Idle | Непрерывный FFT и repaint | Выключение захвата, ожидание worker, кэш графика | Нулевое число FFT в idle; native UI не проверен |
-| ON/DEL | Выключенная полоса считалась свободной | Параметр Allocated | Макет + инспекция, DAW не проверена |
-| A/B | Включал мониторинг, не сохранял альтернативу | Исключены bypass/delta, XML-снимок | Макет + инспекция, DAW не проверена |
-| Windows | Не было полноценной проверки | Отдельный скрипт pluginval strictness 10 | Не запускался, нет VST3 |
 
-## Результаты замеров
-См. benchmark-results.txt. GCC -O3, 48 kHz stereo, блок 128, пять повторов по 20 секунд синтетического сигнала, медиана времени выполнения на одну секунду аудио. Не измеряет FFT, GUI, JUCE, DAW. Динамический алгоритм изменился, поэтому сценарий динамики сравнивает вычислительную стоимость двух разных алгоритмов, а не идентичную аудиообработку.
+## 0.6.1 maintenance
+Release notes overlay only; unchanged DSP sources. Seven portable CTest suites passed. Browser smoke test uses a storage double because navigation is restricted; native JUCE GUI/Windows host tests pending.
 
-## Непроверенные риски
-- Native JUCE compilation, ABI/VST3, state/automation, thread-safety под реальным хостом, pluginval, DPI, скорость интерфейса и субъективный звук. Санитайзеры не доказывают отсутствие гонок данных.
-- Автоматический анализ не тестировался на корпусе реальной музыки. Нельзя считать все ложные срабатывания устранёнными. Узкий стабильный тон на фоне шума может быть как дефектом, так и полезным музыкальным компонентом.
-- Minimum-phase фильтрация меняет фазу; это свойство выбранной топологии. Нет linear-phase mode или обязательного oversampling; не добавлены ради простоты и отсутствия дополнительной задержки.
+## 0.6.2 localization audit
+- Added UI-only language dictionary and persistent preference; no DSP, model, parameter IDs or session format changes.
+- All eight portable CTest suites passed. Browser UI regression and locale smoke tests passed. Browser persistence tested with a storage double because navigation is restricted.
+- Native JUCE/Windows build, actual Cyrillic rendering and persistence in DAW remain unverified.
