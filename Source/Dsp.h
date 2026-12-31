@@ -64,7 +64,7 @@ struct Engine {
   for(int ch=0;ch<n;ch++){double dry=v[ch], y=dry;for(int j=0;j<nActive;j++){int k=active[j];if(live[k])y=filters[ch][k].tick(y,current[k]);}double normal=y*l;double processed=normal+(dry-y-normal)*d;if(sm>0){float audition=soloFilters[ch].tick(dry,soloCoeff);processed+=(audition-processed)*sm;}double result=w==0?dry:(w==1?processed:dry+(processed-dry)*w);v[ch]=std::isfinite(result)&&std::abs(result)<=double(std::numeric_limits<float>::max())?float(result):0.f;}
  }
 };
-struct Peak {float hz=0, level=-160, prominence=0;int index=0;float widthQ=6,confidence=0;bool broad=false;};
+struct Peak {float hz=0, level=-160, prominence=0;int index=0;float widthQ=6,confidence=0;bool broad=false;float maxCut=5.f;};
 using Spectrum=std::array<float,bins>;
 inline Peak peakAt(const Spectrum& s,int i,double sr){float l=s[i-1],m=s[i],r=s[i+1],den=l-2*m+r;float off=std::abs(den)>1e-6f?std::clamp(.5f*(l-r)/den,-.5f,.5f):0;return {float((i+off)*sr/fftSizeForRate(sr)),m-.25f*(l-r)*off,0,i};}
 // Compare a local peak against robust adjacent spectral shoulders, not distant troughs.
@@ -75,7 +75,7 @@ inline bool harmonic(const Peak& p,const std::vector<Peak>& all){for(const auto&
 inline std::vector<Peak> eligible(const Spectrum& s,double sr){auto p=candidates(s,sr);std::vector<Peak> harmonics;int n=binsForRate(sr);float top=*std::max_element(s.begin(),s.begin()+n);for(int i=2;i<n-2;i++)if(s[i]>std::max(-80.f,top-30.f)&&s[i]>s[i-1]&&s[i]>=s[i+1]&&s[i]>s[i-2]+5&&s[i]>s[i+2]+5){auto a=peakAt(s,i,sr);int d=std::max(4,int(i*.035));if(i-d<1||i+d>=n)continue;float shoulder=0;for(int j=3;j<=d;j++)shoulder+=s[i-j]+s[i+j];if(s[i]-shoulder/(2*(d-2))>=12)harmonics.push_back(a);}
  std::vector<Peak> result;for(auto a:p){if(harmonic(a,harmonics))continue;int i=a.index,d=std::max(5,int(i*.20));if(i-d<1||i+d>=n)continue;int count=0;for(int j=i-d;j<=i+d;j++)if(std::abs(j-i)>3&&s[j]>a.level-42)count++;if(count<d/2)continue;result.push_back(a);}std::sort(result.begin(),result.end(),[](auto a,auto b){return a.prominence>b.prominence;});return result;}
 // Shared prescription used by the plugin and the end-to-end tests. Manual bands are never overwritten.
-inline Band smartBand(Peak p){const float depth=p.broad?std::clamp((p.prominence-4.f)*.45f*p.confidence,.8f,3.f):std::clamp((p.prominence-7.f)*.38f*p.confidence,1.5f,5.f);return {p.hz,-depth,p.widthQ,0,true,true,true,std::clamp(p.level-20.f,-90.f,-8.f)};}
+inline Band smartBand(Peak p){const float depth=p.broad?std::clamp((p.prominence-4.f)*.45f*p.confidence,.8f,3.f):std::clamp((p.prominence-7.f)*.38f*p.confidence,1.5f,5.f);return {p.hz,-std::min(depth,p.maxCut),p.widthQ,0,true,true,true,std::clamp(p.level-20.f,-90.f,-8.f)};}
 // Wide resonances require energy across several bins, not just one loud partial.
 // A local two-sided shoulder rejects spectral tilt. Only use on long-term, non-tonal spectra.
 inline std::vector<Peak> broadCandidates(const Spectrum& s,double sr){
