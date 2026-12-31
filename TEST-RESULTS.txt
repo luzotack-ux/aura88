@@ -1,0 +1,31 @@
+Internal ctest changing into directory: /tmp/aura071-build
+Test project /tmp/aura071-build
+      Start  1: aura_dsp_tests
+      Start  2: aura_analyzer_tests
+      Start  3: aura_regression_tests
+      Start  4: aura_smart_pipeline_tests
+ 1/11 Test  #4: aura_smart_pipeline_tests ........   Passed    1.33 sec
+      Start  5: aura_material_tests
+ 2/11 Test  #5: aura_material_tests ..............   Passed    0.04 sec
+      Start  6: aura_material_stream_tests
+ 3/11 Test  #1: aura_dsp_tests ...................   Passed    1.62 sec
+      Start  7: aura_release_tests
+ 4/11 Test  #7: aura_release_tests ...............   Passed    0.13 sec
+      Start  8: aura_locale_tests
+ 5/11 Test  #8: aura_locale_tests ................   Passed    0.01 sec
+      Start  9: aura_ui_scale_tests
+ 6/11 Test  #9: aura_ui_scale_tests ..............   Passed    0.01 sec
+      Start 10: aura_broad_resonance_tests
+ 7/11 Test  #2: aura_analyzer_tests ..............   Passed    4.76 sec
+      Start 11: aura_profile_tests
+ 8/11 Test #11: aura_profile_tests ...............   Passed    0.02 sec
+ 9/11 Test #10: aura_broad_resonance_tests .......   Passed    3.23 sec
+10/11 Test  #3: aura_regression_tests ............   Passed    8.04 sec
+11/11 Test  #6: aura_material_stream_tests .......   Passed   12.32 sec
+
+100% tests passed, 0 tests failed out of 11
+
+Total Test time (real) =  13.73 sec
+en {'bar': [775, 775, []], 'smart': [775, 775, []], 'status': [769, 769, []], 'bands': [775, 775, []]}
+ru {'bar': [775, 775, []], 'smart': [775, 775, []], 'status': [769, 769, []], 'bands': [775, 775, []]}
+PASS preview EN/RU switches, analysis status, no JS exceptions
